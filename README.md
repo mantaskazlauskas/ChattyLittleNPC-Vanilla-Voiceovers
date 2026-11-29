@@ -131,7 +131,7 @@ Each pack has its own version (`## Version` in its `.toc`) and its own GitHub re
 
 Only releases of the English quest pack are marked as the repository's **Latest** release.
 
-On CurseForge the two English packs are separate projects: quests is project `1050183` and books & gossip is `1818368` (mapped in `.github/workflows/release.yml`). Each upload lists the other pack as a **Required Dependency**, so the CurseForge app installs both. Other languages (deDE) have no CurseForge project and are only released on GitHub.
+On CurseForge the two English packs are separate projects. Each one lists the other as a **Required Dependency** (under the project's Relations, or when uploading a file), so the CurseForge app installs both.
 
 1. Bump `## Version` in the `.toc` of each pack that changed.
 2. Commit and push to `main`.
@@ -148,4 +148,4 @@ On CurseForge the two English packs are separate projects: quests is project `10
    python release.py --create --type beta           # tags get -beta (marked as a pre-release), e.g. deDE-v1.0.0-beta
    ```
    For each pack, this creates and pushes the git tag, then creates the GitHub release. Its notes only list changes since that pack's previous tag. To redo a version that already exists, first delete its GitHub release (e.g. `gh release delete deDE-v1.0.0`), then run with `--pack <pack key> --force`, e.g. `--pack deDE` or `--pack Gossip-enUS`. `--force` only replaces the tag, not the release.
-5. The **Package WoW Addon** workflow runs once per release. It works out the pack from the tag, checks that the tag matches the pack's `## Version`, regenerates that pack's `VoiceoversList.lua`, and attaches its ZIP to the release. For the English packs it then uploads the same ZIP to the pack's CurseForge project through the CurseForge upload API, tagged with the game versions from the `.toc`'s `## Interface` line. That needs the `CF_API_TOKEN` repository secret (a CurseForge API token). Don't add a CurseForge webhook to this repo: its packager can't build several projects from one repo, and it would upload a second copy. Re-running the workflow, or redoing a version with `--force`, uploads another file to CurseForge, so delete the duplicate there by hand. You can follow it in the repository's **Actions** tab.
+5. The **Package WoW Addon** workflow runs once per release. It works out the pack from the tag, checks that the tag matches the pack's `## Version`, regenerates that pack's `VoiceoversList.lua`, and attaches its ZIP to the release. You can follow it in the repository's **Actions** tab.

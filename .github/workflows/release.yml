@@ -58,28 +58,8 @@ jobs:
             echo "::error::Tag $TAG is version $version but $name.toc has ## Version $toc_version"; exit 1
           fi
 
-          # Each pack is its own CurseForge project. A pack without one (deDE) is only
-          # released on GitHub. The two English packs require each other: CurseForge keeps
-          # relations per uploaded file, so every upload names the other pack's slug.
-          case "$name" in
-            ChattyLittleNpc_Vanilla_enUS_voiceovers)
-              cf_project=1050183; cf_requires=chatty-little-npc-classic-forever-books-and-gossip ;;
-            ChattyLittleNpc_Vanilla_Gossip_enUS_voiceovers)
-              cf_project=1818368; cf_requires=chatty-little-npc-vanilla ;;
-            *)
-              cf_project=""; cf_requires="" ;;
-          esac
-          case "$rest" in
-            *-alpha) cf_type=alpha ;;
-            *-beta)  cf_type=beta ;;
-            *)       cf_type=release ;;
-          esac
-
           echo "Building $name $version"
           echo "name=$name" >> "$GITHUB_OUTPUT"
-          echo "cf_project=$cf_project" >> "$GITHUB_OUTPUT"
-          echo "cf_requires=$cf_requires" >> "$GITHUB_OUTPUT"
-          echo "cf_type=$cf_type" >> "$GITHUB_OUTPUT"
           # ZIP suffix without the pack key (the folder name already has it), e.g. v1.0.0 or v1.0.0-beta
           echo "label=v${rest}" >> "$GITHUB_OUTPUT"
 
@@ -101,71 +81,3 @@ jobs:
           files: dist/*.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      # Upload through the CurseForge API rather than CurseForge's own packager: this one
-      # repo feeds several CurseForge projects, and its history is too big for the packager
-      # to clone. Game versions come from the pack's ## Interface line.
-      - name: Upload ZIP to CurseForge
-        if: steps.pack.outputs.cf_project != ''
-        env:
-          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          CF_PROJECT: ${{ steps.pack.outputs.cf_project }}
-          CF_TYPE: ${{ steps.pack.outputs.cf_type }}
-          CF_REQUIRES: ${{ steps.pack.outputs.cf_requires }}
-          NAME: ${{ steps.pack.outputs.name }}
-          LABEL: ${{ steps.pack.outputs.label }}
-          CHANGELOG: ${{ github.event.release.body }}
-        run: |
-          if [ -z "$CF_API_TOKEN" ]; then
-            echo "::error::Repository secret CF_API_TOKEN is not set"; exit 1
-          fi
-
-          curl -sS --fail-with-body -H "X-Api-Token: $CF_API_TOKEN" \
-            https://wow.curseforge.com/api/game/versions -o cf_versions.json
-
-          python - <<'EOF' > cf_metadata.json
-          import json, os, sys
-
-          name = os.environ['NAME']
-          interfaces = []
-          with open(f"{name}/{name}.toc", encoding='utf-8-sig') as toc:
-              for line in toc:
-                  if line.startswith('## Interface:'):
-                      interfaces = [v.strip() for v in line.split(':', 1)[1].split(',') if v.strip()]
-                      break
-
-          by_api = {}
-          for v in json.load(open('cf_versions.json')):
-              by_api.setdefault(str(v.get('apiVersion')), []).append(v)
-
-          ids = []
-          for interface in interfaces:
-              matches = by_api.get(interface)
-              if not matches:
-                  print(f"::warning::CurseForge has no game version for interface {interface}, skipping it", file=sys.stderr)
-                  continue
-              for v in matches:
-                  print(f"Interface {interface} -> {v['name']} (id {v['id']})", file=sys.stderr)
-                  ids.append(v['id'])
-          if not ids:
-              sys.exit(f"::error::None of the interfaces {interfaces} in {name}.toc match a CurseForge game version")
-
-          metadata = {
-              'changelog': os.environ.get('CHANGELOG') or f"{name} {os.environ['LABEL']}",
-              'changelogType': 'markdown',
-              'displayName': f"{name}-{os.environ['LABEL']}",
-              'gameVersions': ids,
-              'releaseType': os.environ['CF_TYPE'],
-          }
-          if os.environ.get('CF_REQUIRES'):
-              metadata['relations'] = {'projects': [
-                  {'slug': os.environ['CF_REQUIRES'], 'type': 'requiredDependency'}]}
-          json.dump(metadata, sys.stdout)
-          EOF
-
-          echo "Uploading $NAME-$LABEL.zip to CurseForge project $CF_PROJECT ($CF_TYPE)"
-          curl -sS --fail-with-body -H "X-Api-Token: $CF_API_TOKEN" \
-            -F "metadata=<cf_metadata.json" \
-            -F "file=@dist/$NAME-$LABEL.zip" \
-            "https://wow.curseforge.com/api/projects/$CF_PROJECT/upload-file"
-          echo
