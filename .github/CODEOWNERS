@@ -1,0 +1,3 @@
+# Every change needs the owner's review: the main ruleset requires a code owner approval,
+# so only the owner can let a pull request in.
+* @mantaskazlauskas

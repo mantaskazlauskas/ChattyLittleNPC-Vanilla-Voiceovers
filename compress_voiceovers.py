@@ -14,9 +14,9 @@ so the script is safe to re-run.
 Requires ffmpeg (with libvorbis) on PATH, e.g. `winget install ffmpeg`.
 
 Usage:
-    uv run compress_voiceovers.py ChattyLittleNpc_Vanilla_deDE_voiceovers --output ../compressed_test --limit 50
-    uv run compress_voiceovers.py ChattyLittleNpc_Vanilla_deDE_voiceovers --in-place
-    uv run generate_voiceovers_list.py ChattyLittleNpc_Vanilla_deDE_voiceovers   # durations change slightly
+    uv run compress_voiceovers.py ChattyLittleNpc_Vanilla_enUS_voiceovers --output ../compressed_test --limit 50
+    uv run compress_voiceovers.py ChattyLittleNpc_Vanilla_enUS_voiceovers --in-place
+    uv run generate_voiceovers_list.py ChattyLittleNpc_Vanilla_enUS_voiceovers   # durations change slightly
 """
 
 import argparse
@@ -92,7 +92,7 @@ def _process(src, dst, sample_rate, quality, before):
 
 def main():
     parser = argparse.ArgumentParser(description="Re-encode a voiceover pack's .ogg files smaller")
-    parser.add_argument('pack', help='Addon folder, e.g. ChattyLittleNpc_Vanilla_deDE_voiceovers')
+    parser.add_argument('pack', help='Addon folder, e.g. ChattyLittleNpc_Vanilla_enUS_voiceovers')
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument('--in-place', action='store_true', help='Replace the original files')
     target.add_argument('--output', metavar='DIR', help='Write the compressed files to DIR instead')
