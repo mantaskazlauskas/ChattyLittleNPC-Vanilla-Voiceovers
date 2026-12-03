@@ -1,4 +1,4 @@
-# ChattyLittleNPC - Vanilla AI Voiceover Packs
+# ChattyLittleNPC - Vanilla AI Voiceover Packs (Vanilla/Classic era/Forever files)
 AI-generated voiceover packs for the [ChattyLittleNPC](https://github.com/mantaskazlauskas/ChattyLittleNpc) addon, covering World of Warcraft: Classic (Vanilla) quests and NPC gossip. Each language is a separate pack you install alongside ChattyLittleNPC.
 
 ## For players
