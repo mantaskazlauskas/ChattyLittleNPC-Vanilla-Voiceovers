@@ -2,7 +2,7 @@
 ## Title: Chatty Little NPC: Vanilla quest voiceovers (enUS)
 ## Notes: Quest voiceovers for Chatty Little NPC. Install it together with the Vanilla books & gossip voiceover pack.
 ## Author: Tuubby
-## Version: 4.1.4
+## Version: 4.1.5
 ## Dependencies: ChattyLittleNPC
 ## Group: ChattyLittleNpc
 
