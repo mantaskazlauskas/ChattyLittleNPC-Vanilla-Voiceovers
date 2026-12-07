@@ -39,4 +39,4 @@ The About tab in Chatty Little NPC's settings shows which packs you have install
 
 ## Missing a line?
 
-Turn on **Track NPC Dialog Data** (Settings > Developer) in Chatty Little NPC and share your `WTF\Account\<ACCOUNT>\SavedVariables\ChattyLittleNpc.lua` file in **#data-gathering-chat** on Discord. New voiceovers get made from it.
+Make sure **Track NPC Dialog Data** is on in Chatty Little NPC (Settings > Developer, on by default) and play as usual. Then log out or `/reload` so the game saves the data, and share your `ChattyLittleNpc_Collector.lua` and `ChattyLittleNpc.lua` files from `WTF\Account\<ACCOUNT>\SavedVariables\` in **#data-gathering-chat** on Discord. New voiceovers get made from it.
